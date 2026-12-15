@@ -92,7 +92,7 @@ function render() {
   $('#tileWave').classList.toggle('warn', c.wave >= 1.2);
 
   $('#wear').textContent = OUTFIT_NAMES[outfit][0].toUpperCase() + OUTFIT_NAMES[outfit].slice(1) + (isRain(c.code) ? ' + зонт' : '');
-  const mini = $('#dadMini').getContext('2d'); mini.clearRect(0, 0, 20, 30); mini.drawImage(drawDad(outfit, false), 0, 0);
+  const mini = $('#dadMini').getContext('2d'), di = drawDad(outfit, isRain(c.code)); mini.clearRect(0, 0, 32, 56); if (di) mini.drawImage(di, Math.round((32 - di.naturalWidth) / 2), 56 - di.naturalHeight);
 
   for (const f of [() => renderHours(d), () => renderTomorrow(d), () => renderSea(c, d), renderDawns]) { try { f(); } catch (e) { console.warn(e); } }
 }

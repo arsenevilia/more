@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .c-main{font-size:18px;font-weight:700;line-height:1.3}
 .c-text{font-size:14px;color:var(--muted);margin-top:4px}
 .wear{display:flex;align-items:center;gap:14px}
-#dadMini{width:40px;height:60px;image-rendering:pixelated;flex:none}
+#dadMini{width:36px;height:63px;image-rendering:pixelated;flex:none}
 
 .hours{display:flex;gap:6px;overflow-x:auto;margin:6px -4px 0;padding:0 4px 2px;scrollbar-width:none}
 .hours::-webkit-scrollbar{display:none}

@@ -1,6 +1,6 @@
 // Офлайн-кэш и утреннее уведомление (Periodic Background Sync, Chrome на Android для установленного приложения).
-const CACHE = 'more-v3';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'scene.js', 'data.js', 'dad.js', 'quotes.js', 'icon.svg', 'manifest.json', ...['day','dawn','dawn_cloudy','overcast','storm','rain','fog','dusk','night','night_cloudy','snow'].map(k => `scenes/${k}.png`)];
+const CACHE = 'more-v4';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'scene.js', 'data.js', 'dad.js', 'quotes.js', 'icon.svg', 'manifest.json', ...['day','dawn','dawn_cloudy','overcast','storm','rain','fog','dusk','night','night_cloudy','snow'].map(k => `scenes/${k}.png`), ...['puffer','turtleneck','tshirt','summer','swim','rain'].map(k => `dad/${k}.png`)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

@@ -1,6 +1,6 @@
 // Сцена: нарисованные пиксельные картины Ланжерона (по одной на погоду/время суток)
 // + живые слои поверх: рябь и блики на воде, корабли, чайки, дождь/снег, маяк, папа с кофе.
-import { drawDad } from './dad.js';
+import { drawDad, CUP } from './dad.js';
 
 const N = 360;                       // внутреннее разрешение картины (N×N «пикселей»)
 const HZ = 0.455;                    // линия горизонта (доля высоты)
@@ -141,18 +141,22 @@ export class Scene {
     }
 
     // 6. папа на набережной + пар от кофе
-    const dk = S.outfit + (S.rain ? 'r' : '');
-    if (dk !== this.dadKey) { this.dadKey = dk; this.dadImg = drawDad(S.outfit, S.rain); }
-    const dx = Math.round(.36 * N), dy = Math.round(.815 * N) - 30;
-    b.fillStyle = 'rgba(0,0,0,.28)'; b.fillRect(dx + 3, dy + 29, 14, 2);
-    b.drawImage(this.dadImg, dx, dy);
-    this.dadBox = [dx - 4, dy - 4, dx + 24, dy + 34];
-    if (S.outfit !== 'swim') {
-      const cold = clamp((22 - (S.feels ?? 10)) / 20);
-      for (let i = 0; i < 4; i++) {
-        const k = (t * .5 + i / 4) % 1;
-        b.fillStyle = `rgba(255,255,255,${((1 - k) * .55 * cold).toFixed(2)})`;
-        b.fillRect(Math.round(dx + 17 + Math.sin(k * 7 + i) * 1.2 + k * S.windMs * .3 * dir), Math.round(dy + 13 - k * 9), 1, 1);
+    const dad = drawDad(S.outfit, S.rain);
+    if (dad) {
+      const w = dad.naturalWidth, h = dad.naturalHeight;
+      const dx = Math.round(.37 * N - w / 2), dy = Math.round(.83 * N) - h;
+      b.fillStyle = 'rgba(0,0,0,.28)'; b.fillRect(dx + 2, dy + h - 1, w - 4, 2);
+      b.drawImage(dad, dx, dy);
+      this.dadBox = [dx - 4, dy - 4, dx + w + 4, dy + h + 4];
+      const cup = CUP[S.rain && S.outfit !== 'swim' && S.outfit !== 'summer' ? 'rain' : S.outfit];
+      if (cup) {
+        const cx = dx + cup[0] * w, cy = dy + cup[1] * h - 2;
+        const cold = clamp((22 - (S.feels ?? 10)) / 20);
+        for (let i = 0; i < 4; i++) {
+          const k = (t * .5 + i / 4) % 1;
+          b.fillStyle = `rgba(255,255,255,${((1 - k) * .55 * cold).toFixed(2)})`;
+          b.fillRect(Math.round(cx + Math.sin(k * 7 + i) * 1.2 + k * S.windMs * .3 * dir), Math.round(cy - k * 9), 1, 1);
+        }
       }
     }
 

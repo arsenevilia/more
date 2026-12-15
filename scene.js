@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { drawDad } from './dad.js';
 
 // Система координат: камера на пляже, смотрит на восток (−Z). Север = −X (слева, порт и маяк), юг = +X (Аркадия).
-const PIX = 4; // размер «пикселя» на экране
+const PIX = 2; // размер «пикселя» на экране
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const col = h => new THREE.Color(h);
@@ -16,7 +16,7 @@ export class Scene {
     this.s = new THREE.Scene();
     this.cam = new THREE.PerspectiveCamera(55, 1, 0.1, 2000);
     this.cam.position.set(0, 4.2, 24);
-    this.yaw = 0; this.pitch = -0.1;
+    this.yaw = 0; this.pitch = -0.04;
     this.state = { sunAlt: 0.3, sunAz: Math.PI / 2, moonAlt: -1, moonAz: 0, moonPhase: .5, cloud: 30, wave: .4, period: 5,
       windMs: 3, windDeg: 90, rain: false, snow: false, fog: false, outfit: 'tshirt', swim: false };
     this.t = 0;
@@ -32,14 +32,10 @@ export class Scene {
   }
 
   resize() {
-    const w = innerWidth, h = innerHeight;
+    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight;
     this.r.setSize(Math.ceil(w / PIX), Math.ceil(h / PIX), false);
+    this.cam.fov = w < h ? 58 : 42;
     this.cam.aspect = w / h;
-    this.cam.fov = w < h ? 58 : 45;
-    // видимая часть сцены — верхние ~63% экрана (ниже панель), центрируем проекцию на неё
-    const vh = h * 0.63;
-    this.cam.aspect = w / vh;
-    this.cam.setViewOffset(w, vh, 0, 0, w, h);
     this.cam.updateProjectionMatrix();
   }
 
@@ -62,7 +58,8 @@ export class Scene {
   }
 
   tap(x, y) {
-    const v = new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+    const rc = this.canvas.getBoundingClientRect();
+    const v = new THREE.Vector2((x - rc.left) / rc.width * 2 - 1, -((y - rc.top) / rc.height) * 2 + 1);
     this.ray.setFromCamera(v, this.cam);
     const hits = this.ray.intersectObjects(this.tappable, true);
     if (hits.length && this.onTap) {

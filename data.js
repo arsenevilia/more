@@ -4,14 +4,14 @@ export const LAT = 46.4747, LON = 30.7655;
 export async function getWeather() {
   const u = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
     `&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,relative_humidity_2m,visibility` +
-    `&hourly=cloud_cover,temperature_2m,wind_speed_10m,precipitation_probability,cloud_cover_low,cloud_cover_high` +
+    `&hourly=cloud_cover,temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,weather_code,precipitation_probability,cloud_cover_low,cloud_cover_high` +
     `&daily=sunrise,sunset,precipitation_sum&past_days=3&forecast_days=2&wind_speed_unit=ms&timezone=Europe%2FKyiv`;
   const r = await fetch(u); if (!r.ok) throw new Error('weather'); return r.json();
 }
 
 export async function getMarine() {
   const u = `https://marine-api.open-meteo.com/v1/marine?latitude=46.47&longitude=30.78` +
-    `&current=wave_height,wave_direction,wave_period,sea_surface_temperature,wind_wave_height` +
+    `&current=wave_height,wave_direction,wave_period,sea_surface_temperature,wind_wave_height&hourly=wave_height&forecast_days=2` +
     `&timezone=Europe%2FKyiv`;
   const r = await fetch(u); if (!r.ok) throw new Error('marine'); return r.json();
 }

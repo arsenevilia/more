@@ -1,5 +1,5 @@
 // Офлайн-кэш и утреннее уведомление (Periodic Background Sync, Chrome на Android для установленного приложения).
-const CACHE = 'more-v1';
+const CACHE = 'more-v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'scene.js', 'data.js', 'dad.js', 'quotes.js', 'icon.svg', 'manifest.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

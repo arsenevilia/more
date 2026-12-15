@@ -2,7 +2,8 @@ import { Scene } from './scene.js';
 import { getWeather, getMarine, getAlert, sunPos, moonPos, windName, windRelation, beaufort, seaState, wmoText, isRain, isSnow, isFog, seaLife } from './data.js';
 import { outfitFor, OUTFIT_NAMES, drawDad } from './dad.js';
 import { QUOTES } from './quotes.js';
-import { initFinds, huntIndex } from './finds.js';
+import { initFinds, huntIndex, renderFinds } from './finds.js';
+import { exportAll, importAll } from './backup.js';
 
 const $ = s => document.querySelector(s);
 const q = new URLSearchParams(location.search); // отладка: ?hour=6.5&wave=2&wind=15&dir=90&cloud=90&code=63&temp=-3&alert=1
@@ -319,6 +320,16 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 try { const c = JSON.parse(localStorage.getItem('last2')); if (c) { W = c.W; M = c.M; } } catch (e) { }
+document.querySelectorAll('.js-export').forEach(b => b.onclick = async () => {
+  b.disabled = true; b.textContent = 'Готовлю…';
+  try { const r = await exportAll(); if (r) toast('Копия готова 💾', r); } catch (e) { toast('Не получилось сохранить', e.message); }
+  b.disabled = false; b.textContent = 'Сохранить копию';
+});
+document.querySelectorAll('.js-import').forEach(i => i.onchange = async () => {
+  const f = i.files[0]; i.value = ''; if (!f) return;
+  try { const r = await importAll(f); renderDawns(); renderDiary(); renderFinds(); toast('Копия восстановлена ✓', r); }
+  catch (e) { toast('Не получилось восстановить', e.message); }
+});
 initFinds({ cur, dayKey, deg, toast: (a, b) => toast(a, b) });
 soundIcon(); render(); renderQuote(); renderDiary(); greet();
 requestAnimationFrame(loop);

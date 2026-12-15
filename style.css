@@ -123,3 +123,4 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:6px 4px 10px}
 .v-actions{display:flex;gap:10px;margin-top:16px}.v-actions .btn{flex:1;margin-top:0}
 .btn.danger{color:var(--warn)}
 #btnFind{margin-bottom:4px}
+.backup{margin-top:16px}.backup .v-actions .btn{font-size:15px;padding:0 10px}

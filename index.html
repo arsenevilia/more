@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1a2e">
+<title>Ланжерон</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="alert" class="hidden">Зараз повітряна тривога · Одеська область</div>
+
+<header id="top">
+  <div id="clock">--:--</div>
+  <div id="verdict">Загружаю море…</div>
+  <div id="sunline"></div>
+</header>
+
+<div id="fab">
+  <button id="btnSound" title="Звук">🔇</button>
+  <button id="btnDawn" class="big">☕ Я на море</button>
+</div>
+
+<section id="sheet">
+  <div id="grab"></div>
+  <nav id="tabs">
+    <button data-tab="now" class="on">Сейчас</button>
+    <button data-tab="sea">Море</button>
+    <button data-tab="dawns">Рассветы</button>
+    <button data-tab="diary">Дневник</button>
+  </nav>
+  <div class="tab on" id="tab-now">
+    <div id="quote"></div>
+    <div class="grid" id="stats"></div>
+    <div id="tomorrow"></div>
+  </div>
+  <div class="tab" id="tab-sea"><div id="seaInfo"></div></div>
+  <div class="tab" id="tab-dawns"><div id="dawnInfo"></div></div>
+  <div class="tab" id="tab-diary">
+    <label class="btn">📷 Добавить фото дня<input id="photoIn" type="file" accept="image/*" hidden></label>
+    <div id="diary"></div>
+  </div>
+</section>
+
+<div id="toast" class="hidden"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -225,25 +225,37 @@ async function renderDiary() {
 const SOUND_ON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const SOUND_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/></svg>';
 let audio = null;
+// Прибой: белый шум → полосовой фильтр. Каждая волна — «накат» (нарастание + шипение) с периодом реальной волны.
 function startSound() {
-  const ac = new AudioContext(), len = ac.sampleRate * 4, buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
-  let b = 0; for (let i = 0; i < len; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; ch[i] = b * 3.5; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC(), len = ac.sampleRate * 3, buf = ac.createBuffer(2, len, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const ch = buf.getChannelData(c); let p = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; p = .97 * p + .03 * w; ch[i] = w * .5 + p * 2.2; } }
   const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
-  const g = ac.createGain(); g.gain.value = 0;
-  src.connect(lp).connect(g).connect(ac.destination); src.start();
-  audio = { ac, g, lp };
+  const bp = ac.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 1200; bp.Q.value = .5;
+  const hs = ac.createBiquadFilter(); hs.type = 'highpass'; hs.frequency.value = 180;
+  const g = ac.createGain(); g.gain.value = .0001;
+  const master = ac.createGain(); master.gain.value = .9;
+  src.connect(hs).connect(bp).connect(g).connect(master).connect(ac.destination); src.start();
+  audio = { ac, g, lp: bp };
 }
 const soundIcon = () => $('#btnSound').innerHTML = audio?.ac.state === 'running' ? SOUND_ON : SOUND_OFF;
-$('#btnSound').onclick = async () => {
-  if (!audio) startSound(); else if (audio.ac.state === 'running') await audio.ac.suspend(); else await audio.ac.resume();
+$('#btnSound').onclick = async e => {
+  e.stopPropagation();
+  if (!audio) startSound();
+  else if (audio.ac.state === 'running') await audio.ac.suspend();
+  else await audio.ac.resume();
   localStorage.setItem('sound', audio.ac.state === 'running' ? '1' : '0'); soundIcon();
+  if (audio.ac.state === 'running') toast('Шум моря включён 🌊', 'Проверь, что громкость на телефоне не на нуле');
 };
 function soundTick(t) {
-  if (!audio) return; const S = scene.state;
-  const per = Math.max(S.period, 3), swell = Math.sin(t * Math.PI / per) ** 4;
-  audio.g.gain.setTargetAtTime((.08 + Math.min(S.wave, 3) * .12) * (.35 + .65 * swell), audio.ac.currentTime, .1);
-  audio.lp.frequency.setTargetAtTime(500 + swell * 900 + S.wave * 400, audio.ac.currentTime, .1);
+  if (!audio || audio.ac.state !== 'running') return; const S = scene.state;
+  const per = Math.max(S.period, 4), ph = (t % per) / per;
+  // накат: быстрый подъём, медленное шипение отката
+  const env = ph < .25 ? ph / .25 : Math.pow(1 - (ph - .25) / .75, 1.6);
+  const vol = .25 + Math.min(S.wave, 3) * .2;
+  const now = audio.ac.currentTime;
+  audio.g.gain.setTargetAtTime(vol * (.25 + .75 * env), now, .08);
+  audio.lp.frequency.setTargetAtTime(700 + env * 2600 + S.wave * 500, now, .08);
 }
 
 // ---------- пасхалки ----------

@@ -48,8 +48,8 @@ function verdict(c, altDeg) {
   if (c.wind >= 9) return ['Ветрено', `${Math.round(c.wind)} м/с, ${windName(c.dir)} — одевайся теплее`];
   if (altDeg > -8 && altDeg < 10 && c.cloud < 70 && h < 12) return ['Отличный рассвет', 'Небо чистое — самое время на Ланжерон'];
   if (c.wave < 0.3 && c.wind < 4) return ['Море как зеркало', 'Тихо и спокойно'];
-  if (c.feels != null && c.feels < 0) return ['Морозное утро', 'Американо погорячее'];
   if (h >= 21 || h < 4) return ['Тихая ночь', 'Завтра снова на море'];
+  if (c.feels != null && c.feels < 0) return [h < 12 ? 'Морозное утро' : 'Морозный день', 'Американо погорячее'];
   return ['Хорошая погода', 'Спокойное море, можно гулять'];
 }
 
@@ -71,7 +71,7 @@ function render() {
   const sp = sunPos(d), mp = moonPos(d), altDeg = sp.alt * 180 / Math.PI;
   const outfit = swimMode ? 'swim' : outfitFor({ feels: c.feels ?? 10 });
   scene.apply({ sunAlt: sp.alt, sunAz: sp.az, moonAlt: mp.alt, moonAz: mp.az, cloud: c.cloud, wave: c.wave, period: c.period,
-    windMs: c.wind, windDeg: c.dir, rain: isRain(c.code), snow: isSnow(c.code), fog: isFog(c.code), storm: c.wave >= 1.5 || c.wind >= 13, outfit, feels: c.feels });
+    windMs: c.wind, windDeg: c.dir, rain: isRain(c.code), snow: isSnow(c.code), fog: isFog(c.code), storm: c.wave >= 1.5 || c.wind >= 13, outfit, feels: c.feels, morning: d.getHours() < 13 });
 
   $('#clock').textContent = hm(d);
   $('#alert').classList.toggle('hidden', !alertNow);

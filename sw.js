@@ -1,11 +1,11 @@
 // Офлайн-кэш и утреннее уведомление (Periodic Background Sync, Chrome на Android для установленного приложения).
-const CACHE = 'more-v2';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'scene.js', 'data.js', 'dad.js', 'quotes.js', 'icon.svg', 'manifest.json'];
+const CACHE = 'more-v3';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'scene.js', 'data.js', 'dad.js', 'quotes.js', 'icon.svg', 'manifest.json', ...['day','dawn','dawn_cloudy','overcast','storm','rain','fog','dusk','night','night_cloudy','snow'].map(k => `scenes/${k}.png`)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (u.origin !== location.origin && !u.host.includes('unpkg')) return; // API — всегда из сети
+  if (u.origin !== location.origin && !u.host.includes('fonts.g')) return; // API — всегда из сети
   e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
 });
 

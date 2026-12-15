@@ -1,7 +1,7 @@
 :root{
   --bg:#0e1622; --card:#172231; --card2:#1d2a3c; --line:rgba(255,255,255,.07);
   --text:#f2efe9; --muted:#93a0b2; --accent:#ffb867; --accent-ink:#2a1a08; --warn:#ff8a6b; --ok:#7fd1a6;
-  --r:20px; --hero:42vh;
+  --r:20px; --hero:min(52vh, 100vw);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}

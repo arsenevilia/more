@@ -11,7 +11,7 @@ export async function getWeather() {
 
 export async function getMarine() {
   const u = `https://marine-api.open-meteo.com/v1/marine?latitude=46.47&longitude=30.78` +
-    `&current=wave_height,wave_direction,wave_period,sea_surface_temperature,wind_wave_height&hourly=wave_height&forecast_days=2` +
+    `&current=wave_height,wave_direction,wave_period,sea_surface_temperature,wind_wave_height&hourly=wave_height&forecast_days=2&past_days=2` +
     `&timezone=Europe%2FKyiv`;
   const r = await fetch(u); if (!r.ok) throw new Error('marine'); return r.json();
 }

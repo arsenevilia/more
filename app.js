@@ -2,6 +2,7 @@ import { Scene } from './scene.js';
 import { getWeather, getMarine, getAlert, sunPos, moonPos, windName, windRelation, beaufort, seaState, wmoText, isRain, isSnow, isFog, seaLife } from './data.js';
 import { outfitFor, OUTFIT_NAMES, drawDad } from './dad.js';
 import { QUOTES } from './quotes.js';
+import { initFinds, huntIndex } from './finds.js';
 
 const $ = s => document.querySelector(s);
 const q = new URLSearchParams(location.search); // отладка: ?hour=6.5&wave=2&wind=15&dir=90&cloud=90&code=63&temp=-3&alert=1
@@ -94,8 +95,16 @@ function render() {
   $('#wear').textContent = OUTFIT_NAMES[outfit][0].toUpperCase() + OUTFIT_NAMES[outfit].slice(1) + (isRain(c.code) ? ' + зонт' : '');
   const mini = $('#dadMini').getContext('2d'), di = drawDad(outfit, isRain(c.code)); mini.clearRect(0, 0, 32, 56); if (di) mini.drawImage(di, Math.round((32 - di.naturalWidth) / 2), 56 - di.naturalHeight);
 
+  try { renderHunt(c, d); } catch (e) { console.warn(e); }
   for (const f of [() => renderHours(d), () => renderTomorrow(d), () => renderSea(c, d), renderDawns]) { try { f(); } catch (e) { console.warn(e); } }
 }
+
+function renderHunt(c, d) {
+  const h = huntIndex({ W, M, c: { ...c, rainNow: isRain(c.code) }, month: d.getMonth() });
+  for (const [l, b] of [['#huntLabel', '#huntBar'], ['#huntLabel2', '#huntBar2']]) { $(l).textContent = h.label; $(b).style.width = h.s + '%'; }
+  $('#huntWhy').innerHTML = h.why.map(w => `<div>${w[0].toUpperCase() + w.slice(1)}</div>`).join('');
+}
+$('#huntToday').onclick = () => show('finds');
 
 function renderHours(d) {
   if (!W?.hourly?.weather_code) return;
@@ -273,6 +282,7 @@ function toast(title, sub = '') { const t = $('#toast'); t.innerHTML = title + (
 function show(name) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.s === name));
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
+  $('#btnDawn').classList.toggle('hidden', name === 'finds');
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.s));
@@ -309,6 +319,7 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 try { const c = JSON.parse(localStorage.getItem('last2')); if (c) { W = c.W; M = c.M; } } catch (e) { }
+initFinds({ cur, dayKey, deg, toast: (a, b) => toast(a, b) });
 soundIcon(); render(); renderQuote(); renderDiary(); greet();
 requestAnimationFrame(loop);
 load(); setInterval(load, 10 * 60 * 1000);

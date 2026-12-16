@@ -16,22 +16,25 @@ export async function getMarine() {
   const r = await fetch(u); if (!r.ok) throw new Error('marine'); return r.json();
 }
 
-// Тревога: публичное зеркало без ключа. Если недоступно — null (не показываем ничего).
+// Тревога. У публичных API тревог нет CORS, поэтому основной источник — наш ретранслятор:
+// GitHub Actions каждые ~5 минут кладёт alerts.json в ветку "alerts" (см. .github/workflows/alerts.yml).
+// Читаем через GitHub API (у него есть CORS и нет кэша CDN). Данные старше 40 минут не считаем надёжными.
+const REPO = 'arsenevilia/more';
 export async function getAlert() {
-  const srcs = [
-    'https://ubilling.net.ua/aerialalerts/',
-    'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://ubilling.net.ua/aerialalerts/'),
-  ];
-  for (const s of srcs) {
-    try {
-      const r = await fetch(s, { cache: 'no-store' });
-      if (!r.ok) continue;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/contents/alerts.json?ref=alerts&t=${Date.now()}`,
+      { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
+    if (r.ok) {
       const d = await r.json();
-      const st = d.states && (d.states['Одеська область'] || d.states['м. Одеса']);
-      if (st) return !!st.alertnow;
-    } catch (e) { /* следующий источник */ }
-  }
-  return null;
+      if (Date.now() - new Date(d.updated).getTime() < 40 * 60e3) return !!d.alert;
+    }
+  } catch (e) { /* запасной путь ниже */ }
+  try {
+    const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://ubilling.net.ua/aerialalerts/'), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    const st = (await r.json()).states?.['Одеська область'];
+    if (st) return !!st.alertnow;
+  } catch (e) { }
+  return null; // неизвестно — плашку не показываем
 }
 
 // --- Солнце и луна (упрощённый SunCalc) ---

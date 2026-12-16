@@ -1,0 +1,33 @@
+name: alerts
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: alerts
+  cancel-in-progress: true
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Relay
+        run: |
+          git config user.name "alerts-bot"
+          git config user.email "alerts-bot@users.noreply.github.com"
+          cp tools/alerts.py /tmp/alerts.py
+          git checkout --orphan alerts-tmp
+          git rm -rfq .
+          for i in 1 2 3 4; do
+            python3 /tmp/alerts.py || true
+            if [ -f alerts.json ]; then
+              git add alerts.json
+              git commit -qm "alerts" --allow-empty
+              git push -fq origin HEAD:alerts
+              git reset -q --soft HEAD~1 2>/dev/null || git update-ref -d HEAD
+            fi
+            [ $i -lt 4 ] && sleep 70
+          done

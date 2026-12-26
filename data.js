@@ -1,4 +1,5 @@
 // Данные: погода, море, тревоги, солнце. Ланжерон, Одесса.
+import { blendWeather, blendMarine } from './sources.js';
 export const LAT = 46.4747, LON = 30.7655;
 
 export async function getWeather() {
@@ -6,14 +7,18 @@ export async function getWeather() {
     `&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,relative_humidity_2m,visibility` +
     `&hourly=cloud_cover,temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,weather_code,precipitation_probability,cloud_cover_low,cloud_cover_high` +
     `&daily=sunrise,sunset,precipitation_sum&past_days=3&forecast_days=2&wind_speed_unit=ms&timezone=Europe%2FKyiv`;
-  const r = await fetch(u); if (!r.ok) throw new Error('weather'); return r.json();
+  const r = await fetch(u); if (!r.ok) throw new Error('weather');
+  const base = await r.json();
+  try { return await blendWeather(base, LAT, LON); } catch (e) { console.warn('blend', e); return base; }
 }
 
 export async function getMarine() {
   const u = `https://marine-api.open-meteo.com/v1/marine?latitude=46.47&longitude=30.78` +
     `&current=wave_height,wave_direction,wave_period,sea_surface_temperature,wind_wave_height&hourly=wave_height&forecast_days=2&past_days=2` +
     `&timezone=Europe%2FKyiv`;
-  const r = await fetch(u); if (!r.ok) throw new Error('marine'); return r.json();
+  const r = await fetch(u); if (!r.ok) throw new Error('marine');
+  const base = await r.json();
+  try { return await blendMarine(base); } catch (e) { console.warn('blend', e); return base; }
 }
 
 // Тревога. У публичных API тревог нет CORS, поэтому основной источник — наш ретранслятор:

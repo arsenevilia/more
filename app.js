@@ -1,5 +1,6 @@
 import { Scene } from './scene.js';
 import { getWeather, getMarine, getAlert, sunPos, moonPos, windName, windRelation, beaufort, seaState, wmoText, isRain, isSnow, isFog, seaLife } from './data.js';
+import { SOURCE_NAMES } from './sources.js';
 import { outfitFor, OUTFIT_NAMES, drawDad } from './dad.js';
 import { QUOTES } from './quotes.js';
 import { initFinds, huntIndex, renderFinds } from './finds.js';
@@ -165,6 +166,7 @@ function renderSea(c, d) {
     <div class="card">
       <div class="c-label">Ветер и волна</div>
       <div class="c-main">${cap(windName(c.dir))}, ${Math.round(c.wind)} м/с — ${beaufort(c.wind)}</div>
+      ${srcLine()}
       <div class="hint">Ветер ${windRelation(c.dir)}. Ланжерон смотрит на восток: ветер с востока и юго-востока гонит волну на пляж, западный (с берега) делает воду у пляжа гладкой, а летом угоняет тёплую воду — она резко холодеет.</div>
     </div>
     <div class="card">
@@ -174,6 +176,19 @@ function renderSea(c, d) {
       ${meter('Цветение воды', L.bloom)}
       <div class="hint">Многолетняя статистика по Одессе: аурелия — весной и в начале лета, корнерот — в июле–сентябре, цветение — в жару и штиль, когда вода теплее +23°.</div>
     </div>`;
+}
+
+// Откуда цифры: сколько прогнозов сошлось и насколько они расходятся
+function srcLine() {
+  const S = W?.sources, MS = M?.sources; if (!S?.weather?.length) return '';
+  const w = S.wind, r = v => Math.round(v);
+  const agree = w && w[1] - w[0] <= 2;
+  let t = `Сводка ${S.weather.length} прогнозов из ${S.total}`;
+  if (w) t += agree ? ` — сходятся (${r(w[0])}–${r(w[1])} м/с)` : ` — расходятся: от ${r(w[0])} до ${r(w[1])} м/с, взята середина`;
+  if (MS?.wave?.length) t += `. Волна — по ${MS.wave.length} моделям`;
+  const best = Object.entries(S.weights || {}).sort((a, b) => b[1] - a[1])[0];
+  if (best) t += `. Сейчас точнее всех — ${SOURCE_NAMES[best[0]]}`;
+  return `<div class="hint src">${t}.</div>`;
 }
 
 // ---------- «Рассветы» ----------

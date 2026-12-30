@@ -7,13 +7,13 @@ import { initFinds, huntIndex, renderFinds } from './finds.js';
 import { exportAll, importAll } from './backup.js';
 
 const $ = s => document.querySelector(s);
-const q = new URLSearchParams(location.search); // отладка: ?hour=6.5&wave=2&wind=15&dir=90&cloud=90&code=63&temp=-3&alert=1
+const q = new URLSearchParams(location.search); // отладка: ?hour=6.5&date=2026-07-01&wave=2&period=5&wind=15&dir=90&cloud=90&code=63&temp=-3&vis=800&snowy=1&alert=1
 const scene = new Scene($('#scene'));
 let W = null, M = null, alertNow = null, swimMode = false;
 
 // ---------- время ----------
 function now() {
-  const d = new Date();
+  const d = q.has('date') ? new Date(q.get('date') + 'T12:00') : new Date();
   if (q.has('hour')) { const h = +q.get('hour'); d.setHours(Math.floor(h), Math.round((h % 1) * 60), 0); }
   return d;
 }
@@ -35,10 +35,18 @@ function cur() {
   const o = k => q.has(k) ? +q.get(k) : undefined;
   return {
     temp: o('temp') ?? c.temperature_2m, feels: o('temp') ?? c.apparent_temperature, code: o('code') ?? c.weather_code ?? 1,
-    cloud: o('cloud') ?? c.cloud_cover ?? 30, wind: o('wind') ?? c.wind_speed_10m ?? 3, gust: o('wind') ? null : c.wind_gusts_10m,
+    cloud: o('cloud') ?? c.cloud_cover ?? 30, wind: o('wind') ?? c.wind_speed_10m ?? 3, gust: q.has('wind') ? null : c.wind_gusts_10m, vis: o('vis') ?? c.visibility,
     dir: o('dir') ?? c.wind_direction_10m ?? 90,
-    wave: o('wave') ?? m.wave_height ?? 0.3, period: m.wave_period ?? 4, water: o('water') ?? m.sea_surface_temperature,
+    wave: o('wave') ?? m.wave_height ?? 0.3, period: o('period') ?? m.wave_period ?? 4, water: o('water') ?? m.sea_surface_temperature,
   };
+}
+
+// Лежит ли снег: шёл за последние сутки и с тех пор не растаял
+function snowOnGround(c, d) {
+  if (q.has('snowy')) return q.get('snowy') === '1';
+  const H = W?.hourly; if (!H?.weather_code || c.temp == null || c.temp > 1.5) return false;
+  const i = H.time.findIndex(t => t.slice(0, 13) === localIso(d).slice(0, 13));
+  return i >= 0 && H.weather_code.slice(Math.max(0, i - 24), i + 1).filter(isSnow).length >= 2;
 }
 
 // ---------- главный вывод: «как сегодня на море» ----------
@@ -73,8 +81,8 @@ function render() {
   const d = now(), c = cur();
   const sp = sunPos(d), mp = moonPos(d), altDeg = sp.alt * 180 / Math.PI;
   const outfit = swimMode ? 'swim' : outfitFor({ feels: c.feels ?? 10 });
-  scene.apply({ sunAlt: sp.alt, sunAz: sp.az, moonAlt: mp.alt, moonAz: mp.az, cloud: c.cloud, wave: c.wave, period: c.period,
-    windMs: c.wind, windDeg: c.dir, rain: isRain(c.code), snow: isSnow(c.code), fog: isFog(c.code), storm: c.wave >= 1.5 || c.wind >= 13, outfit, feels: c.feels, morning: d.getHours() < 13 });
+  scene.apply({ sunAlt: sp.alt, sunAz: sp.az, moonAlt: mp.alt, moonAz: mp.az, moonPhase: mp.phase, cloud: c.cloud, wave: c.wave, period: c.period,
+    windMs: c.wind, windDeg: c.dir, code: c.code, vis: c.vis ?? 20000, rain: isRain(c.code), snow: isSnow(c.code), fog: isFog(c.code), snowy: snowOnGround(c, d), outfit, feels: c.feels });
 
   $('#clock').textContent = hm(d);
   $('#alert').classList.toggle('hidden', !alertNow);
@@ -277,7 +285,7 @@ function soundTick(t) {
   const per = Math.max(S.period, 4), ph = (t % per) / per;
   // накат: быстрый подъём, медленное шипение отката
   const env = ph < .25 ? ph / .25 : Math.pow(1 - (ph - .25) / .75, 1.6);
-  const vol = .25 + Math.min(S.wave, 3) * .2;
+  const vol = .06 + Math.min(S.wave, 3) * .22 + Math.min(S.windMs, 15) * .008;   // в штиль море еле слышно
   const now = audio.ac.currentTime;
   audio.g.gain.setTargetAtTime(vol * (.25 + .75 * env), now, .08);
   audio.lp.frequency.setTargetAtTime(700 + env * 2600 + S.wave * 500, now, .08);
